@@ -10,11 +10,15 @@ repository.workspace = true
 readme.workspace = true
 
 [dependencies]
+calamine.workspace = true
 jiff.workspace = true
 rust_decimal.workspace = true
 serde.workspace = true
+thiserror.workspace = true
 
 [dev-dependencies]
+# Builds `.xls` files in memory for the tests.
+cfb.workspace = true
 serde_json.workspace = true
 
 [lints]
