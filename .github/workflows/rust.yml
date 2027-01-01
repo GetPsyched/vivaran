@@ -22,6 +22,11 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
       - run: cargo test --workspace --locked
+      # A workspace build can turn on `redact`, which most callers don't have.
+      - run: cargo clippy -p vivaran --all-targets --locked -- -D warnings
+      - run: cargo test -p vivaran --locked
+      - run: cargo clippy -p vivaran --all-targets --features redact --locked -- -D warnings
+      - run: cargo test -p vivaran --features redact --locked
 
   msrv:
     name: Check MSRV

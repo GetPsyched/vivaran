@@ -13,11 +13,18 @@
 //! Money is a [`rust_decimal::Decimal`], and dates are from [`jiff::civil`].
 //! Both crates are re-exported, so that you can name these types without adding
 //! a matching version of each.
+//!
+//! # Features
+//!
+//! - `redact`, off by default, adds a module that masks a file so that its
+//!   layout can be shared.
 
 mod error;
 mod grid;
 pub mod model;
 mod parser;
+#[cfg(feature = "redact")]
+pub mod redact;
 mod verify;
 mod xls;
 
@@ -33,7 +40,7 @@ pub use model::Statement;
 pub use rust_decimal;
 pub use xls::{MAX_INPUT_BYTES, MAX_ROWS};
 
-/// Options for [`parse`]. There are none yet.
+/// Options for reading a file. There are none yet.
 //
 // This will hold a password, so it must not implement `Debug`.
 #[derive(Clone, Default)]

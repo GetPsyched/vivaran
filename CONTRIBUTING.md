@@ -21,7 +21,15 @@ Run these before every commit. Each commit must pass them, not only the last one
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
+cargo clippy -p vivaran --all-targets --locked -- -D warnings
+cargo test -p vivaran --locked
+cargo clippy -p vivaran --all-targets --features redact --locked -- -D warnings
+cargo test -p vivaran --features redact --locked
 ```
+
+The last four check the library alone, without and with its optional `redact`
+feature. A workspace build can turn that on for every crate, and hide an error
+that callers without it would see.
 
 ## Design rules
 
