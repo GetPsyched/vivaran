@@ -11,6 +11,26 @@
 library and command-line tool that reads bank, credit card and provident fund
 statements and returns their contents as typed data.
 
+No statement is supported yet, only the base that parsers will share.
+
+## Documentation
+
+| Question | Where |
+| --- | --- |
+| How does a file become structured data? | [docs/architecture.md](docs/architecture.md) |
+| What can I rely on in the output? | [docs/output.md](docs/output.md) |
+| What do the version numbers mean? | [docs/versioning.md](docs/versioning.md) |
+| How are fixtures stored? | [fixtures/README.md](fixtures/README.md) |
+| How do I contribute? | [CONTRIBUTING.md](CONTRIBUTING.md) |
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `crates/vivaran` | The library: output model, decoding, detection, checks and redaction |
+| `crates/vivaran-cli` | The `vivaran` command |
+| `fixtures` | Spreadsheets with invented values and their expected output |
+
 ## Development
 
 ```sh
@@ -34,3 +54,7 @@ stay readable unless you hide them.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) first. It explains how to keep real
 statements out of this repository.
+
+## Licence
+
+[MIT](LICENSE)
