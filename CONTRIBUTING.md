@@ -1,0 +1,68 @@
+# Contributing
+
+## Keep statements private
+
+This repository is public. Real statements are not.
+
+- Never put a real statement in an issue, pull request, commit or test.
+- Keep your own statements in `private/`, which Git ignores.
+- Invent every name, account number, reference, description and amount you use in
+  code, tests, docs and commit messages. Don't alter a real one.
+- Errors, warnings about failures, and panics never contain statement contents or
+  passwords. They say where the problem is, such as sheet and row, and what kind
+  of value was expected.
+- A type that holds a password does not implement `Debug`.
+
+## Checks
+
+Run these before every commit. Each commit must pass them, not only the last one.
+
+```sh
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+```
+
+## Design rules
+
+**Values**
+
+- Money is a `Decimal` in Rust and a string in JSON, never a float.
+- Spreadsheets can store numbers as floats. Convert them once, while decoding,
+  from the float's shortest decimal text.
+- Never round. An amount with more decimal places than its currency allows is an
+  error.
+- A value the statement does not show is `None`, never zero or a default.
+- Amounts are never negative. The direction, debit or credit, carries the sign.
+- Descriptions keep the original text.
+
+**Detection and parsing**
+
+- Recognise a layout by what is in the file, not by the file's name.
+- Refuse a file that no layout matches, or that more than one matches. Never pick
+  the closest.
+- Map every value to a field, or to `details` if it has none of its own.
+  Recognise page numbers and fixed text as known boilerplate, and return the rest
+  in `leftovers`. Drop nothing silently.
+- When a bank redesigns a statement, add a layout. Don't bend the old one to fit.
+
+**Checks on the result**
+
+- Compare the parsed data with the balances and totals the statement shows.
+- Report a discrepancy in the output. Don't adjust the data to hide it.
+
+**Boundaries**
+
+- The library takes bytes and returns owned types. Only the command-line tool
+  reads files, prints or exits.
+- Input is untrusted. A malformed file is an error, never a panic.
+- Don't copy code, patterns or fixtures from Monopoly, which is AGPL-3.0.
+
+## Commits
+
+- Each commit is one idea that makes sense alone, with its tests and docs.
+- Start the title with a type, such as `feat:`, `fix:`, `docs:`, `ci:` or
+  `test:`. Use the body to say why.
+- Ask before adding a dependency.
+- Until `0.1.0`, a mistake in an earlier commit is fixed in that commit. After
+  that, every change is a new commit.
