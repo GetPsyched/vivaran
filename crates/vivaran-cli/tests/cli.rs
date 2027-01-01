@@ -68,15 +68,18 @@ fn an_unsupported_statement_fails() {
     let workbook = Workbook::new().sheet("SECRET", vec![(0, 0, Value::Text("SECRET"))]);
     let path = file("unsupported.xls", &workbook.build());
     for command in ["parse", "check"] {
-        let stderr = fails(command, &path);
-        assert!(stderr.contains("no parser recognises this statement"));
+        let error = fails(command, &path);
+        assert!(error.contains("no parser recognises this statement"));
+        assert!(error.contains("see `vivaran redact --help`"));
     }
 }
 
 #[test]
 fn a_file_in_another_format_fails() {
     let path = file("html.xls", b"<table>SECRET</table>");
-    assert!(fails("parse", &path).contains("HTML or XML"));
+    let error = fails("parse", &path);
+    assert!(error.contains("HTML or XML"));
+    assert!(!error.contains("vivaran redact"));
 }
 
 #[test]

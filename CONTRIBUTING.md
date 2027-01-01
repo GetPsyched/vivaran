@@ -8,10 +8,46 @@ This repository is public. Real statements are not.
 - Keep your own statements in `private/`, which Git ignores.
 - Invent every name, account number, reference, description and amount you use in
   code, tests, docs and commit messages. Don't alter a real one.
+- To show someone how a statement is laid out, mask it first, as described below.
 - Errors, warnings about failures, and panics never contain statement contents or
   passwords. They say where the problem is, such as sheet and row, and what kind
   of value was expected.
 - A type that holds a password does not implement `Debug`.
+
+### Mask a statement
+
+```sh
+cargo run -p vivaran-cli -- redact private/statement.xls private/masked.json
+```
+
+Only the owner of the statement should run this, because it shows real words from
+it on the screen.
+
+**Words stay readable, including those in transaction descriptions.** The tool
+asks what to hide, such as names, your address, branch, employer and date of
+birth, and people named in descriptions. Then it lists every word and date that
+would stay readable, and you can hide more. It writes the file only after you
+type `yes`, and never overwrites one.
+
+It then saves what you typed, so that later runs hide it without asking. The list
+is in `$XDG_DATA_HOME/vivaran/hidden.txt`, or `~/.local/share/vivaran/hidden.txt`
+if that isn't set. Only your user can read it. Edit or delete it as you like, and
+don't share it.
+
+| Kept | Always masked |
+| --- | --- |
+| Words, in any script | What you asked to hide, also inside longer words |
+| Dates from 1990 to 2099, and a time straight after one | Every other digit, so `EXMP0001234` becomes `EXMP9999999` |
+| Punctuation, positions and types | Email addresses, and the part before the `@` in a UPI ID |
+
+A date needs separators or the name of a month, such as `03/04/26`, `2026-04-03`
+or `3 Apr 2026`. `03042026` is masked, because it may be a reference.
+
+In a cell that holds a date and not text, a hidden date becomes the last day of
+9999.
+
+Read the whole result before you move it out of `private/` or share it. The
+number of rows and the length of each text are still real.
 
 ## Checks
 
@@ -28,7 +64,7 @@ cargo test -p vivaran --features redact --locked
 ```
 
 The last four check the library alone, without and with its optional `redact`
-feature. A workspace build can turn that on for every crate, and hide an error
+feature. A workspace build turns that on for every crate, and can hide an error
 that callers without it would see.
 
 ## Design rules

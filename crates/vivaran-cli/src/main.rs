@@ -1,12 +1,14 @@
+mod redact;
+
 use std::fs::{self, File};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, anyhow, bail};
 use clap::{Parser, Subcommand};
 use vivaran::model::CheckStatus;
-use vivaran::{MAX_INPUT_BYTES, ParseOptions, Statement};
+use vivaran::{Error, MAX_INPUT_BYTES, ParseOptions, Statement};
 
 /// Turn financial statements into typed data.
 #[derive(Parser)]
@@ -30,6 +32,13 @@ enum Command {
         #[arg(required = true)]
         paths: Vec<PathBuf>,
     },
+    /// Mask a statement so that support for it can be added
+    Redact {
+        /// The real statement
+        input: PathBuf,
+        /// Where to write the masked JSON; the file must not exist yet
+        output: PathBuf,
+    },
 }
 
 fn main() -> Result<ExitCode> {
@@ -41,6 +50,10 @@ fn main() -> Result<ExitCode> {
             Ok(ExitCode::SUCCESS)
         }
         Command::Check { paths } => check(&paths),
+        Command::Redact { input, output } => {
+            redact::run(&input, &output)?;
+            Ok(ExitCode::SUCCESS)
+        }
     }
 }
 
@@ -108,7 +121,7 @@ fn indent(text: &str) -> String {
 }
 
 /// Errors leave out the path, because banks put account numbers in file names.
-fn parse(path: &Path) -> Result<Statement> {
+fn read(path: &Path) -> Result<Vec<u8>> {
     let mut input = Vec::new();
     // One byte over the limit is enough for the library to refuse the file.
     File::open(path)
@@ -117,7 +130,18 @@ fn parse(path: &Path) -> Result<Statement> {
                 .read_to_end(&mut input)
         })
         .context("cannot read the file")?;
-    vivaran::parse(&input, &ParseOptions::default()).context("cannot parse the file")
+    Ok(input)
+}
+
+fn parse(path: &Path) -> Result<Statement> {
+    vivaran::parse(&read(path)?, &ParseOptions::default())
+        .map_err(|error| match error {
+            Error::UnsupportedLayout => {
+                anyhow!("{error}; to help add support for it, see `vivaran redact --help`")
+            }
+            _ => error.into(),
+        })
+        .context("cannot parse the file")
 }
 
 fn summary(statement: &Statement) -> String {

@@ -16,7 +16,7 @@ doc = false
 anyhow.workspace = true
 clap.workspace = true
 serde_json.workspace = true
-vivaran.workspace = true
+vivaran = { workspace = true, features = ["redact"] }
 
 [dev-dependencies]
 cfb.workspace = true
