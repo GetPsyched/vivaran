@@ -11,6 +11,20 @@
 library and command-line tool that reads bank, credit card and provident fund
 statements and returns their contents as typed data.
 
+## Development
+
+```sh
+cargo run -p vivaran-cli -- parse statement.xls
+cargo run -p vivaran-cli -- check statement.xls more-statements/
+```
+
+`parse` prints everything in the statement as JSON. `check` prints only what is
+safe to share, and never an amount: the parser, the number of transactions, the
+result of each check, where a discrepancy is, and where any unrecognised text
+was. It takes several files, and folders of `.xls` files. It numbers them in
+order, by name within a folder, because file names can hold account numbers. It
+fails if any file can't be parsed or has a discrepancy.
+
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) first. It explains how to keep real

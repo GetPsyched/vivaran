@@ -91,6 +91,16 @@ pub enum Body {
     DepositAccount(DepositAccount),
 }
 
+impl Body {
+    /// How many transactions the statement has, whatever its kind.
+    #[must_use]
+    pub fn transaction_count(&self) -> usize {
+        match self {
+            Self::DepositAccount(account) => account.transactions.len(),
+        }
+    }
+}
+
 impl From<DepositAccount> for Body {
     fn from(account: DepositAccount) -> Self {
         Self::DepositAccount(account)

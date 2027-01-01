@@ -12,8 +12,12 @@ repository = "https://github.com/GetPsyched/vivaran"
 readme = "./README.md"
 
 [workspace.dependencies]
+vivaran = { path = "crates/vivaran" }
+
+anyhow = "1"
 calamine = "0.41"
 cfb = "0.17"
+clap = { version = "4", features = ["derive"] }
 jiff = { version = "1", features = ["serde"] }
 rust_decimal = { version = "1", features = ["serde-with-str"] }
 serde = { version = "1", features = ["derive"] }
