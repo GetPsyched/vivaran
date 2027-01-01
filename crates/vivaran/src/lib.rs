@@ -20,6 +20,8 @@
 //!   layout can be shared.
 
 mod error;
+#[cfg(test)]
+mod fixtures;
 mod grid;
 pub mod model;
 mod parser;
