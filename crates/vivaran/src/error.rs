@@ -23,6 +23,10 @@ pub enum Error {
     #[error("no parser recognises this statement")]
     UnsupportedLayout,
 
+    /// Each layout is a parser ID and a layout name.
+    #[error("more than one parser recognises this statement: {}", .layouts.join(", "))]
+    AmbiguousLayout { layouts: Vec<String> },
+
     #[error("expected {expected}{}", at(.location.as_ref()))]
     UnexpectedValue {
         /// The kind of value, never the value itself.

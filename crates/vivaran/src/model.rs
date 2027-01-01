@@ -91,6 +91,12 @@ pub enum Body {
     DepositAccount(DepositAccount),
 }
 
+impl From<DepositAccount> for Body {
+    fn from(account: DepositAccount) -> Self {
+        Self::DepositAccount(account)
+    }
+}
+
 /// A savings, current or other account that holds the customer's money.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[non_exhaustive]

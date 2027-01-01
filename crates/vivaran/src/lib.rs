@@ -17,11 +17,15 @@
 mod error;
 mod grid;
 pub mod model;
+mod parser;
+mod verify;
 mod xls;
 
 #[cfg(test)]
 #[path = "../tests/support/xls.rs"]
 mod test_xls;
+
+use sha2::{Digest, Sha256};
 
 pub use error::{Error, Result};
 pub use jiff;
@@ -40,10 +44,36 @@ pub struct ParseOptions {}
 ///
 /// # Errors
 ///
-/// Returns an error when the file can't be read as a spreadsheet, and
-/// [`Error::UnsupportedLayout`] when no parser recognises it. No layout is
-/// supported yet.
+/// - The file can't be read as a spreadsheet.
+/// - No parser recognises it, or more than one does. Vivaran refuses rather
+///   than guesses. No layout is supported yet.
+/// - A value isn't what the layout promises.
+///
+/// Balances that don't add up are not an error. They are a discrepancy in
+/// [`Statement::checks`].
 pub fn parse(input: &[u8], _options: &ParseOptions) -> Result<Statement> {
-    xls::decode(input)?;
-    Err(Error::UnsupportedLayout)
+    let grid = xls::decode(input)?;
+    parser::parse(parser::REGISTRY, &grid, sha256(input))
+}
+
+fn sha256(input: &[u8]) -> String {
+    use std::fmt::Write;
+
+    Sha256::digest(input)
+        .iter()
+        .fold(String::new(), |mut hex, byte| {
+            let _ = write!(hex, "{byte:02x}");
+            hex
+        })
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn hashes_as_lowercase_hex() {
+        assert_eq!(
+            super::sha256(b"abc"),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+    }
 }
