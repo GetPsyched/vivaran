@@ -49,6 +49,12 @@ In a cell that holds a date and not text, a hidden date becomes the last day of
 Read the whole result before you move it out of `private/` or share it. The
 number of rows and the length of each text are still real.
 
+## Set up
+
+With [Nix](https://nixos.org), `nix-shell` gives you Rust and everything it needs
+to build. With [direnv](https://direnv.net) too, `direnv allow` does that whenever
+you enter the folder. Without Nix, install Rust from [rustup.rs](https://rustup.rs).
+
 ## Checks
 
 Run these before every commit. Each commit must pass them, not only the last one.
