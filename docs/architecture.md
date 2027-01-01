@@ -7,9 +7,6 @@ bytes ─► decode ─► detect ─► parse ─► verify ─► Statement
          xls.rs    parser.rs  parsers  verify.rs  model.rs
 ```
 
-There are no parsers yet, so every readable file stops at detection with
-`UnsupportedLayout`.
-
 ### 1. Decode
 
 `xls::decode` turns bytes into a `Grid`: sheets, rows and typed cells, with the
@@ -39,6 +36,8 @@ Shared code refuses negative amounts and amounts with too many decimal places,
 then runs the [checks](output.md#checks). It never changes the data.
 
 ## Parsers
+
+To write one, see [adding-a-parser.md](adding-a-parser.md).
 
 A parser is a unit struct that implements `StatementParser`, one for each layout.
 The body it returns depends on the kind of statement, not on the bank.

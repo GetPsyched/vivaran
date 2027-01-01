@@ -9,11 +9,12 @@ use crate::model::{
 };
 use crate::verify;
 
+mod hdfc_account_xls;
+
 /// Every layout that Vivaran supports. Add a parser with `entry::<P>()`.
-pub static REGISTRY: &[Entry] = &[];
+pub static REGISTRY: &[Entry] = &[entry::<hdfc_account_xls::HdfcAccountXls>()];
 
 /// One layout of one statement.
-#[cfg_attr(not(test), expect(dead_code, reason = "no layout is supported yet"))]
 pub trait StatementParser {
     type Body: Into<Body>;
 
@@ -65,7 +66,6 @@ pub struct Entry {
     parse: fn(&Grid) -> Result<(Body, Parsed)>,
 }
 
-#[cfg_attr(not(test), expect(dead_code, reason = "no layout is supported yet"))]
 pub const fn entry<P: StatementParser>() -> Entry {
     Entry {
         info: P::INFO,

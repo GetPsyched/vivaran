@@ -75,6 +75,34 @@ impl Workbook {
         self
     }
 
+    /// The sheets of a `grid.json`, which must have only text and numbers.
+    pub fn from_fixture(json: &str) -> Self {
+        let grid: serde_json::Value = serde_json::from_str(json).unwrap();
+        // Tests are short, so the memory can stay in use until they end.
+        let keep = |value: &serde_json::Value| -> &'static str {
+            value.as_str().unwrap().to_owned().leak()
+        };
+        let mut workbook = Self::new();
+        for sheet in grid["sheets"].as_array().unwrap() {
+            let mut cells = Vec::new();
+            for row in sheet["rows"].as_array().unwrap() {
+                let number = u16::try_from(row["row"].as_u64().unwrap()).unwrap() - 1;
+                for (column, cell) in (0..).zip(row["cells"].as_array().unwrap()) {
+                    if let Some(text) = cell.get("text") {
+                        cells.push((number, column, Value::Text(keep(text))));
+                    } else if let Some(value) = cell.get("number") {
+                        let value = value.as_str().unwrap().parse().unwrap();
+                        cells.push((number, column, Value::Number(value)));
+                    } else {
+                        assert!(cell.is_null());
+                    }
+                }
+            }
+            workbook = workbook.sheet(keep(&sheet["name"]), cells);
+        }
+        workbook
+    }
+
     /// Marks the workbook as encrypted, without encrypting it.
     pub fn encrypted(mut self) -> Self {
         self.encrypted = true;

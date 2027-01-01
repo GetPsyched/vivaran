@@ -55,11 +55,29 @@ pub struct ParseOptions {}
 ///
 /// - The file can't be read as a spreadsheet.
 /// - No parser recognises it, or more than one does. Vivaran refuses rather
-///   than guesses. No layout is supported yet.
+///   than guesses.
 /// - A value isn't what the layout promises.
 ///
 /// Balances that don't add up are not an error. They are a discrepancy in
 /// [`Statement::checks`].
+///
+/// # Examples
+///
+/// ```no_run
+/// use vivaran::model::Body;
+/// use vivaran::{ParseOptions, parse};
+///
+/// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+/// let input = std::fs::read("statement.xls")?;
+/// let statement = parse(&input, &ParseOptions::default())?;
+/// if let Body::DepositAccount(account) = &statement.body {
+///     for transaction in &account.transactions {
+///         println!("{} {}", transaction.date, transaction.amount);
+///     }
+/// }
+/// # Ok(())
+/// # }
+/// ```
 pub fn parse(input: &[u8], _options: &ParseOptions) -> Result<Statement> {
     let grid = xls::decode(input)?;
     parser::parse(parser::REGISTRY, &grid, sha256(input))

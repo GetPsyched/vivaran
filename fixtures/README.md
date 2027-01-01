@@ -8,8 +8,7 @@ fixtures/<parser id>/<layout>/<case>/
     expected.json   the output
 ```
 
-`cargo test` finds every case. There are none yet, because no layout is
-supported.
+`cargo test` finds every case.
 
 ## `grid.json`
 

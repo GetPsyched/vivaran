@@ -1,11 +1,29 @@
 //! The public entry point. All values are invented.
 
+use vivaran::model::CheckStatus;
 use vivaran::{Error, ParseOptions, parse};
 
 #[path = "support/xls.rs"]
 mod xls;
 
 use xls::{Value, Workbook};
+
+/// The fixtures start after decoding, so this covers a whole file.
+#[test]
+fn a_supported_statement_is_parsed() {
+    let input = Workbook::from_fixture(include_str!(
+        "../../../fixtures/in.hdfc_bank.account/xls-2026-01/normal/grid.json"
+    ))
+    .build();
+    let statement = parse(&input, &ParseOptions::default()).unwrap();
+    assert_eq!(statement.parser.id, "in.hdfc_bank.account");
+    assert_eq!(statement.body.transaction_count(), 4);
+    assert_eq!(statement.checks.len(), 6);
+    for check in &statement.checks {
+        assert_eq!(check.status, CheckStatus::Verified, "{}", check.name);
+    }
+    assert_eq!(statement.leftovers, []);
+}
 
 #[test]
 fn an_unknown_statement_is_refused() {
